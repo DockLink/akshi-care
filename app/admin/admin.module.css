@@ -1,0 +1,1537 @@
+.portal {
+  --navy: #142f7a;
+  --teal: #12a8c4;
+  --background: #f2f8fb;
+  --line: #d3e2ec;
+  --ink: #172a4f;
+  --muted: #59708f;
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--background);
+  color: var(--ink);
+  font-family: var(--font-admin-noto-sans), "Noto Sans", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.portal *,
+.portal *::before,
+.portal *::after,
+.loginPage *,
+.loginPage *::before,
+.loginPage *::after {
+  box-sizing: border-box;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: #fff;
+  padding: 18px 12px;
+}
+
+.desktopBrand,
+.mobileBrand {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.desktopBrand img,
+.mobileBrand img,
+.loginBrand img {
+  width: 36px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.navHeading {
+  margin: 21px 0 7px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.desktopNav {
+  display: grid;
+  gap: 3px;
+}
+
+.navLink,
+.logoutLink {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 6px;
+  padding: 0 9px;
+  color: var(--navy);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.navLink:hover,
+.logoutLink:hover,
+.mobileLogout:hover {
+  background: #f0f7fa;
+}
+
+.navLinkActive {
+  background: #e4f7fa;
+  font-weight: 700;
+}
+
+.navIcon {
+  width: 16px;
+  flex: 0 0 16px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.navBadge {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  margin-left: auto;
+  border-radius: 99px;
+  background: var(--navy);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.logoutLink {
+  margin-top: 12px;
+}
+
+.main {
+  min-width: 0;
+}
+
+.page {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 23px 24px 32px;
+}
+
+.pageHeading {
+  display: flex;
+  min-height: 42px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 13px;
+}
+
+.pageHeading h1,
+.detailHeading h1 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pageHeading p,
+.detailHeading p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.primary {
+  background: var(--navy);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  background: #0e245f;
+}
+
+.secondary {
+  border-color: #8195b0;
+  background: white;
+  color: var(--navy);
+}
+
+.secondary:hover:not(:disabled) {
+  background: #f3f8fb;
+}
+
+.filterCard,
+.hospitalCard,
+.approvalCount,
+.summaryCard,
+.scheduleCard,
+.countCard,
+.patientCard,
+.tableWrap,
+.emptyState {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.filterCard {
+  margin-bottom: 12px;
+  padding: 12px;
+}
+
+.nicLabel,
+.filterRow label > span,
+.scheduleFields label > span,
+.loginField > span:first-child {
+  display: block;
+  margin-bottom: 5px;
+  color: #172a4f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.searchIcon {
+  position: absolute;
+  margin-left: 9px;
+  color: var(--navy);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.searchRow input,
+.filterRow select,
+.loginField input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #879bb7;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.searchRow input {
+  padding: 0 11px 0 32px;
+}
+
+.searchRow input::placeholder,
+.loginField input::placeholder {
+  color: #778aa4;
+  opacity: 1;
+}
+
+.searchRow .button {
+  flex: 0 0 auto;
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.filterRow label,
+.scheduleFields label {
+  min-width: 0;
+}
+
+.filterRow select {
+  padding: 0 10px;
+  color: #59708f;
+  font-size: 16px;
+}
+
+.exportRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.exportHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.exportActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.exportStatus {
+  margin: 8px 0 0;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.countGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.countCard {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 9px 12px;
+}
+
+.countCard strong {
+  color: var(--navy);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.countCard > span:last-child {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.countIcon {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.hospitalCard {
+  margin-bottom: 12px;
+  padding: 10px;
+}
+
+.hospitalCard h2,
+.sectionHeading h2,
+.sectionTitle,
+.hospitalCount strong {
+  margin: 0;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hospitalCard h2 {
+  margin: 0 0 7px;
+  font-size: 13px;
+}
+
+.hospitalGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hospitalCount {
+  display: flex;
+  min-height: 46px;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 6px;
+  background: #f1f7fa;
+  padding: 6px 8px;
+}
+
+.hospitalCount strong {
+  font-size: 13px;
+}
+
+.hospitalCount span {
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.patientSection {
+  margin-top: 12px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.sectionHeading .button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.sectionTitle {
+  margin-bottom: 8px;
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  box-shadow: 0 8px 24px rgb(20 47 122 / 6%);
+}
+
+.patientTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.patientTable th,
+.patientTable td {
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  vertical-align: middle;
+}
+
+.patientTable th {
+  background: #eef6fa;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.patientTable tbody tr:hover td {
+  background: #f7fbfd;
+}
+
+.scheduleCol,
+.actionCol {
+  width: 1%;
+}
+
+.patientTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.patientTable tbody tr:has(.listWarning) td {
+  vertical-align: top;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.patientTable td strong {
+  color: var(--navy);
+}
+
+.viewLink {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #c5d7e6;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 8px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.iconAction {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #c5d7e6;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0 8px;
+  color: var(--navy);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.approveAction {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.approveIncomplete {
+  border-color: #e0c27a;
+  background: #fff6e4;
+  color: #8a5a00;
+}
+
+.approvePending {
+  border-color: #c9d4e2;
+  background: #eef2f6;
+  color: #5b6f8a;
+}
+
+.approveDone {
+  border-color: #b7e0d6;
+  background: #e3f7f5;
+  color: #126653;
+}
+
+.iconAction:disabled,
+.detailActions .button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.listScheduleField,
+.compactScheduleField {
+  position: relative;
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #c5d7e6;
+  border-radius: 8px;
+  background: #f8fcfe;
+  padding: 0 7px;
+}
+
+.listScheduleField input,
+.cardSchedule input,
+.compactScheduleField input,
+.scheduleFields input {
+  position: relative;
+  width: 108px;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  padding: 0;
+}
+
+.listScheduleField input[type="time"],
+.cardSchedule input[type="time"],
+.compactScheduleField input[type="time"],
+.scheduleFields input[type="time"] {
+  width: 108px;
+}
+
+.listScheduleField input::-webkit-calendar-picker-indicator,
+.cardSchedule input::-webkit-calendar-picker-indicator,
+.compactScheduleField input::-webkit-calendar-picker-indicator,
+.scheduleFields input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.listScheduleField input:disabled,
+.cardSchedule input:disabled,
+.compactScheduleField input:disabled,
+.scheduleFields input:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.scheduleGlyph {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+  color: var(--teal);
+}
+
+.listWarning {
+  margin: 4px 0 0;
+  max-width: 180px;
+  color: #755815;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.cardSchedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cardSchedule .listScheduleField {
+  width: 100%;
+}
+
+.cardSchedule .listScheduleField input {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.cardSchedule .listWarning {
+  grid-column: 1 / -1;
+  max-width: none;
+}
+
+.patientCardActions {
+  padding: 12px;
+  box-shadow: 0 6px 16px rgb(20 47 122 / 5%);
+}
+
+.patientCardActions .rowActions {
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+}
+
+.formPanel {
+  min-width: 0;
+}
+
+.formPanel h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 15px;
+}
+
+.editField {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.editField span,
+.sectionLabel {
+  display: block;
+  margin-bottom: 5px;
+  color: #172a4f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.editField input,
+.editField textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #879bb7;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 9px;
+}
+
+.editField input[type="date"] {
+  width: 168px;
+  max-width: 100%;
+  min-height: 32px;
+  height: 32px;
+  font-size: 13px;
+  padding: 0 8px;
+}
+
+.editField input:disabled {
+  background: #f7fafc;
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.choiceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.choiceButton,
+.hospitalButton {
+  min-height: 44px;
+  border: 1px solid #96a9c1;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 10px;
+}
+
+.selected {
+  border-color: var(--navy);
+  background: #e4f6f9;
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+
+.hospitalChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.followUpSectionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.historyEditItem {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.viewLink span,
+.cardArrow {
+  font-size: 19px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  min-height: 22px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 99px;
+  background: #e5f7fb;
+  padding: 2px 8px;
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.awaiting {
+  background: #fff4d8;
+  color: #8a5a00;
+}
+
+.pending {
+  background: #eef2f6;
+  color: #4d6280;
+}
+
+.approved {
+  background: #e3f7f5;
+  color: #126653;
+}
+
+.patientCards {
+  display: none;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 20px 14px;
+  color: var(--muted);
+}
+
+.approvalCount {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbfd 100%);
+  box-shadow: 0 8px 24px rgb(20 47 122 / 6%);
+}
+
+.approvalCount strong {
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.approvalCount p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.detailHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 13px;
+}
+
+.backButton {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 21px;
+  text-decoration: none;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 9px;
+}
+
+.guardianCard {
+  grid-column: 1 / -1;
+}
+
+.summaryCard,
+.scheduleCard {
+  padding: 13px;
+}
+
+.summaryCard h2,
+.scheduleCard h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 15px;
+}
+
+.cardSubtitle {
+  margin: 3px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.patientDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 14px;
+  margin: 0 0 10px;
+}
+
+.patientDetails dt,
+.confirmDetails dt {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.patientDetails dd,
+.confirmDetails dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.consentCopy {
+  margin: 9px 0 0;
+  font-size: 11px;
+}
+
+.scheduleCard h2 {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.scheduleFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scheduleFields label > .compactScheduleField {
+  display: inline-flex;
+  width: 100%;
+}
+
+.scheduleFields input {
+  width: 100%;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.scheduleFields input:disabled {
+  background: transparent;
+  color: var(--ink);
+  opacity: 1;
+}
+
+.scheduleFields .compactScheduleField:has(input[aria-invalid="true"]) {
+  border-color: #dc3545;
+}
+
+.detailActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.savedBanner,
+.errorBanner,
+.infoBanner,
+.warningBanner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.savedBanner,
+.infoBanner {
+  background: #e4f7fa;
+}
+
+.savedBanner > span {
+  color: #167260;
+  font-size: 16px;
+}
+
+.savedBanner p {
+  margin: 2px 0 0;
+}
+
+.errorBanner {
+  border-color: #e54b58;
+  background: #fff;
+  color: #bd2330;
+  font-weight: 700;
+}
+
+.warningBanner {
+  align-items: flex-start;
+  margin: 10px 0 0;
+  border-color: #e5c777;
+  background: #fff8e7;
+  color: #755815;
+  line-height: 1.45;
+}
+
+.fieldError {
+  display: block;
+  margin-top: 5px;
+  color: #bd2330;
+  font-size: 11px;
+}
+
+.dialogBackdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background: rgb(10 24 48 / 56%);
+  padding: 16px;
+}
+
+.dialog {
+  width: min(100%, 688px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  padding: 24px 30px;
+  box-shadow: 0 18px 60px rgb(3 23 70 / 24%);
+}
+
+.dialogHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+}
+
+.dialogHeading h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.closeButton {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.confirmDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+  border-radius: 12px;
+  background: #f1f7fa;
+  padding: 16px;
+}
+
+.confirmDetails > div {
+  min-width: 0;
+}
+
+.confirmDetails .confirmName {
+  grid-column: 1 / -1;
+}
+
+.confirmDetails dt {
+  font-size: 16px;
+}
+
+.confirmDetails dd {
+  font-size: 20px;
+}
+
+.smsNotice {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.dialogActions .button {
+  min-height: 48px;
+  font-size: 15px;
+}
+
+.mobileHeader,
+.bottomNav {
+  display: none;
+}
+
+.loginPage {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: var(--background, #f2f8fb);
+  padding: 24px;
+  color: var(--ink, #172a4f);
+  font-family: var(--font-admin-noto-sans), "Noto Sans", Arial, sans-serif;
+}
+
+.loginCard {
+  width: min(100%, 290px);
+  border: 1px solid var(--line, #d3e2ec);
+  border-radius: 10px;
+  background: #fff;
+  padding: 16px;
+}
+
+.loginBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--navy, #142f7a);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.loginCard h1 {
+  margin: 10px 0 3px;
+  color: var(--navy, #142f7a);
+  font-size: 17px;
+}
+
+.loginSubtitle {
+  margin: 0 0 12px;
+  color: var(--muted, #59708f);
+  font-size: 11px;
+}
+
+.loginField {
+  display: block;
+  margin-top: 10px;
+}
+
+.loginField input {
+  padding: 0 9px;
+  font-size: 16px;
+}
+
+.loginField input[aria-invalid="true"] {
+  border-color: #dc3545;
+}
+
+.loginButton {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 767px) {
+  .portal {
+    display: flex;
+    flex-direction: column;
+    padding-top: 56px;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobileHeader {
+    position: fixed;
+    z-index: 5;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: flex;
+    height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    padding: 0 14px;
+  }
+
+  .mobileBrand {
+    font-size: 12px;
+  }
+
+  .mobileLogout {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 5px;
+    border-radius: 6px;
+    padding: 0 8px;
+    color: var(--navy);
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  .main {
+    flex: 1;
+    width: 100%;
+  }
+
+  .page {
+    padding: 16px 14px 20px;
+  }
+
+  .pageHeading {
+    min-height: 0;
+    margin-bottom: 10px;
+  }
+
+  .pageHeading h1,
+  .detailHeading h1 {
+    font-size: 20px;
+  }
+
+  .pageHeading p,
+  .detailHeading p {
+    max-width: 330px;
+    font-size: 12px;
+  }
+
+  .pageHeading > .button {
+    width: 100%;
+  }
+
+  .pageHeading:has(> .button) {
+    display: block;
+  }
+
+  .pageHeading:has(> .button) > div {
+    margin-bottom: 10px;
+  }
+
+  .filterCard {
+    padding: 10px;
+  }
+
+  .filterRow {
+    gap: 6px;
+  }
+
+  .filterRow select {
+    font-size: 16px;
+  }
+
+  .exportRow {
+    display: grid;
+    gap: 8px;
+  }
+
+  .exportActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .countGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .countCard {
+    min-height: 64px;
+  }
+
+  .hospitalCard {
+    padding: 10px;
+  }
+
+  .hospitalGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .hospitalCount {
+    min-height: 26px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 10px;
+    border-radius: 0;
+    background: transparent;
+    padding: 4px 0;
+  }
+
+  .hospitalCount strong {
+    order: 2;
+  }
+
+  .hospitalCount span {
+    font-size: 11px;
+  }
+
+  .tableWrap {
+    display: none;
+  }
+
+  .patientCards {
+    display: grid;
+    gap: 5px;
+  }
+
+  .patientCard {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    padding: 11px 32px 11px 10px;
+    color: var(--ink);
+    font-size: 11px;
+    text-decoration: none;
+  }
+
+  .patientCard > strong {
+    color: var(--navy);
+    font-size: 12px;
+  }
+
+  .cardNic {
+    color: var(--muted);
+  }
+
+  .patientCard .statusBadge {
+    width: fit-content;
+    margin-top: 1px;
+  }
+
+  .cardArrow {
+    position: absolute;
+    top: 13px;
+    right: 11px;
+    color: var(--navy);
+  }
+
+  .sectionHeading {
+    margin-bottom: 6px;
+  }
+
+  .detailGrid,
+  .formGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .guardianCard {
+    grid-column: auto;
+  }
+
+  .formActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .followUpSectionHeading {
+    flex-direction: column;
+  }
+
+  .detailHeading {
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+
+  .scheduleFields {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .scheduleFields input,
+  .listScheduleField input,
+  .cardSchedule input,
+  .compactScheduleField input {
+    min-height: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .cardSchedule {
+    grid-template-columns: 1fr;
+  }
+
+  .cardSchedule .listScheduleField input,
+  .scheduleFields input {
+    width: 100%;
+  }
+
+  .editField input[type="date"] {
+    min-height: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .rowActions,
+  .patientCardActions .rowActions {
+    flex-wrap: wrap;
+  }
+
+  .detailActions {
+    display: block;
+    margin-top: 9px;
+  }
+
+  .detailActions .button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .bottomNav {
+    position: fixed;
+    z-index: 6;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    border-top: 1px solid var(--line);
+    background: #fff;
+    padding: 4px 6px env(safe-area-inset-bottom);
+  }
+
+  .bottomNav .navLink {
+    position: relative;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 3px;
+    font-size: 10px;
+    text-align: center;
+  }
+
+  .bottomNav .navIcon {
+    width: auto;
+    flex-basis: auto;
+    font-size: 16px;
+  }
+
+  .bottomNav .navBadge {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 9px);
+    transform: none;
+  }
+
+  .dialogBackdrop {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .dialog {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .dialogHeading {
+    margin-bottom: 12px;
+  }
+
+  .dialogHeading h2 {
+    font-size: 24px;
+  }
+
+  .closeButton {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .confirmDetails {
+    gap: 12px 10px;
+    padding: 12px;
+  }
+
+  .confirmDetails dt {
+    font-size: 14px;
+  }
+
+  .confirmDetails dd {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  .dialogActions {
+    gap: 7px;
+  }
+
+  .dialogActions .button {
+    min-width: 0;
+    min-height: 48px;
+    flex: 1 1 0;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .loginPage {
+    display: block;
+    min-height: 100dvh;
+    padding: 32px 14px 20px;
+  }
+
+  .loginCard {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .pageHeading > .button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .dialogActions .button {
+    font-size: 12px;
+  }
+}

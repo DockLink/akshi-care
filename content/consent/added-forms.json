@@ -1,0 +1,14 @@
+{
+  "forms": [
+    {
+      "code": "glaucoma-surgery-consent",
+      "label": "Glaucoma surgery consent",
+      "isSample": false
+    },
+    {
+      "code": "retinal-laser-consent",
+      "label": "Retinal laser consent",
+      "isSample": false
+    }
+  ]
+}

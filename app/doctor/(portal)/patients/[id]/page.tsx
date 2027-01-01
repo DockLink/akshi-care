@@ -31,6 +31,7 @@ function FollowUpDialog({
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [selectedChoice, setSelectedChoice] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   function chooseShortcut(days: number, months: number) {
     setDate(addToToday(days, months));
@@ -38,7 +39,7 @@ function FollowUpDialog({
     setError("");
   }
 
-  function saveFollowUp(event: FormEvent<HTMLFormElement>) {
+  async function saveFollowUp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const today = localDateIso(new Date());
     if (!date) {
@@ -50,7 +51,14 @@ function FollowUpDialog({
       return;
     }
 
-    addFollowUp(patientId, date, notes);
+    setIsSaving(true);
+    try {
+      await addFollowUp(patientId, date, notes);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Save failed. Try again.");
+      setIsSaving(false);
+      return;
+    }
     onClose();
   }
 
@@ -149,7 +157,9 @@ function FollowUpDialog({
 
         <div className={styles.dialogActions}>
           <button className={`${styles.button} ${styles.secondary}`} onClick={onClose} type="button">Cancel</button>
-          <button className={`${styles.button} ${styles.primary}`} type="submit">Save follow-up</button>
+          <button className={`${styles.button} ${styles.primary}`} disabled={isSaving} type="submit">
+            {isSaving ? "Saving..." : "Save follow-up"}
+          </button>
         </div>
       </form>
       </section>
@@ -182,7 +192,7 @@ function PatientRecordContent() {
       <section className={styles.page}>
         <div className={`${styles.card} ${styles.searchCard}`}>
           <h1>Patient record not found</h1>
-          <p className={styles.cardSubtitle}>This mock patient record is not available in the current session.</p>
+          <p className={styles.cardSubtitle}>This patient record is not available.</p>
           <Link className={`${styles.button} ${styles.primary}`} href="/doctor/patients">Back to patients</Link>
         </div>
       </section>

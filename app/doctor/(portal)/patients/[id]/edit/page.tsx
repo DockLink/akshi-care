@@ -30,6 +30,7 @@ function PatientEditor({ patient }: { patient: Patient }) {
   const [notes, setNotes] = useState(patient.notes);
   const [followUps, setFollowUps] = useState(patient.followUps);
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   function updateNote(index: number, changes: Partial<PatientNote>) {
     setNotes((current) => current.map((note, noteIndex) =>
@@ -43,7 +44,7 @@ function PatientEditor({ patient }: { patient: Patient }) {
     ));
   }
 
-  function savePatient(event: FormEvent<HTMLFormElement>) {
+  async function savePatient(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!name.trim()) {
       setError("Enter the patient's full name.");
@@ -63,16 +64,23 @@ function PatientEditor({ patient }: { patient: Patient }) {
       return;
     }
 
-    updatePatient(patient.id, {
-      name: name.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      eye,
-      lensPower: parsedLensPower.value ? parsedLensPower.value.toFixed(2) : null,
-      hospital: hospital || null,
-      notes: notes.map((note) => ({ ...note, detail: note.detail.trim() })),
-      followUps: followUps.map((followUp) => ({ ...followUp, notes: followUp.notes.trim() })),
-    });
+    setIsSaving(true);
+    try {
+      await updatePatient(patient.id, {
+        name: name.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        eye,
+        lensPower: parsedLensPower.value ? parsedLensPower.value.toFixed(2) : null,
+        hospital: hospital || null,
+        notes: notes.map((note) => ({ ...note, detail: note.detail.trim() })),
+        followUps: followUps.map((followUp) => ({ ...followUp, notes: followUp.notes.trim() })),
+      });
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Save failed. Try again.");
+      setIsSaving(false);
+      return;
+    }
     router.push(`/doctor/patients/${patient.id}`);
   }
 
@@ -244,7 +252,9 @@ function PatientEditor({ patient }: { patient: Patient }) {
           <Link className={`${styles.button} ${styles.secondary}`} href={`/doctor/patients/${patient.id}`}>
             Cancel
           </Link>
-          <button className={`${styles.button} ${styles.primary}`} type="submit">Save changes</button>
+          <button className={`${styles.button} ${styles.primary}`} disabled={isSaving} type="submit">
+            {isSaving ? "Saving..." : "Save changes"}
+          </button>
         </div>
       </form>
     </section>
@@ -269,7 +279,7 @@ function EditPatientContent() {
       <section className={styles.page}>
         <div className={`${styles.card} ${styles.searchCard}`}>
           <h1>Patient record not found</h1>
-          <p className={styles.cardSubtitle}>This patient record is not available in the shared patient store.</p>
+          <p className={styles.cardSubtitle}>This patient record is not available.</p>
           <Link className={`${styles.button} ${styles.primary}`} href="/doctor/patients">Back to patients</Link>
         </div>
       </section>

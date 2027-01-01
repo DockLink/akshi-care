@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
+import { signOutStaff } from "../../lib/staff-login";
 import styles from "./portal.module.css";
 import { useDoctorData } from "./doctor-data";
 
@@ -63,17 +64,32 @@ function PortalLinks({ mobile = false }: { mobile?: boolean }) {
 }
 
 function LogoutLink({ compact = false }: { compact?: boolean }) {
+  const router = useRouter();
   const { clearSavedPatient } = useDoctorData();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function logOut() {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    clearSavedPatient();
+    await signOutStaff();
+    router.replace("/doctor/login");
+    router.refresh();
+  }
+
   return (
-    <Link
+    <button
       className={`${styles.logoutLink} ${compact ? styles.logoutCompact : ""}`}
-      href="/doctor/login"
+      type="button"
       aria-label="Log out"
-      onClick={clearSavedPatient}
+      disabled={isSigningOut}
+      onClick={() => {
+        void logOut();
+      }}
     >
       <span aria-hidden="true" className={styles.logoutIcon}>↪</span>
       <span>Log out</span>
-    </Link>
+    </button>
   );
 }
 

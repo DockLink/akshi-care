@@ -6,7 +6,6 @@ import { useDoctorData, type Eye, type Patient } from "../../../doctor-data";
 import { clinicalNoteDetail, hospitals, isValidNic, parseLensPower } from "../../../doctor-utils";
 import LensPowerControl from "../../../lens-power-control";
 import { normalizeNic } from "../../../../../lib/patient-data";
-import { PatientHospitalConflictError } from "../../../../patient-data-provider";
 import styles from "../../../portal.module.css";
 
 export default function NewPatientPage() {
@@ -22,8 +21,9 @@ export default function NewPatientPage() {
   const [errors, setErrors] = useState({ nic: "", name: "", lensPower: "" });
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [formError, setFormError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  function savePatient(event: FormEvent<HTMLFormElement>) {
+  async function savePatient(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setHasSubmitted(true);
     setFormError("");
@@ -39,9 +39,10 @@ export default function NewPatientPage() {
     setErrors(nextErrors);
     if (nextErrors.nic || nextErrors.name || nextErrors.lensPower) return;
 
+    setIsSaving(true);
     let saved: Patient;
     try {
-      saved = createPatient({
+      saved = await createPatient({
         nic: trimmedNic,
         name,
         phone,
@@ -53,11 +54,9 @@ export default function NewPatientPage() {
         clinicalNote: clinicalNoteDetail(eye, lensPower, hospital, notes),
       });
     } catch (error) {
-      if (error instanceof PatientHospitalConflictError) {
-        setFormError(error.message);
-        return;
-      }
-      throw error;
+      setFormError(error instanceof Error ? error.message : "Save failed. Try again.");
+      setIsSaving(false);
+      return;
     }
     router.push(`/doctor/patients/${saved.id}`);
   }
@@ -190,7 +189,9 @@ export default function NewPatientPage() {
           </section>
         </div>
         <div className={styles.formActions}>
-          <button className={`${styles.button} ${styles.primary}`} type="submit">Save</button>
+          <button className={`${styles.button} ${styles.primary}`} disabled={isSaving} type="submit">
+            {isSaving ? "Saving..." : "Save"}
+          </button>
         </div>
       </form>
     </section>

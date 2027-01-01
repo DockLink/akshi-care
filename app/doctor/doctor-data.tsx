@@ -1,25 +1,29 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { usePatientData } from "../patient-data-provider";
+import {
+  addDoctorFollowUp,
+  saveDoctorPatient,
+  updateDoctorPatient,
+  type DoctorPatientEditInput,
+  type NewDoctorPatientInput,
+} from "../../lib/doctor-actions";
 import { normalizeNic } from "../../lib/patient-data";
 import type { PatientRecord } from "../../lib/patient-types";
 
 export type { Eye, FollowUp, PatientNote } from "../../lib/patient-types";
 export type Patient = PatientRecord;
 
-type NewPatient = Pick<Patient, "nic" | "name" | "phone" | "eye" | "lensPower" | "hospital"> & {
-  clinicalNote: string;
-};
+type NewPatient = NewDoctorPatientInput;
 
 type DoctorData = {
   patients: Patient[];
   draftNic: string;
   setDraftNic: (nic: string) => void;
   findPatientByNic: (nic: string) => Patient | undefined;
-  createPatient: (input: NewPatient) => Patient;
-  updatePatient: (patientId: string, changes: Partial<Omit<Patient, "id" | "nic">>) => void;
-  addFollowUp: (patientId: string, date: string, notes: string) => void;
+  createPatient: (input: NewPatient) => Promise<Patient>;
+  updatePatient: (patientId: string, changes: DoctorPatientEditInput) => Promise<Patient>;
+  addFollowUp: (patientId: string, date: string, notes: string) => Promise<Patient>;
   isDialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
   savedPatientId: string | null;
@@ -37,13 +41,21 @@ function formatDate(value: string) {
   }).format(new Date(`${value}T12:00:00`));
 }
 
-export function DoctorDataProvider({ children }: { children: ReactNode }) {
-  const {
-    patients,
-    createDoctorPatient,
-    updatePatient: updatePatientRecord,
-    addFollowUp: addPatientFollowUp,
-  } = usePatientData();
+function replacePatient(patients: Patient[], patient: Patient) {
+  const exists = patients.some((entry) => entry.id === patient.id);
+  return exists
+    ? patients.map((entry) => (entry.id === patient.id ? patient : entry))
+    : [patient, ...patients];
+}
+
+export function DoctorDataProvider({
+  children,
+  initialPatients,
+}: {
+  children: ReactNode;
+  initialPatients: Patient[];
+}) {
+  const [patients, setPatients] = useState(initialPatients);
   const [draftNic, setDraftNic] = useState("");
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [savedPatientId, setSavedPatientId] = useState<string | null>(null);
@@ -54,22 +66,32 @@ export function DoctorDataProvider({ children }: { children: ReactNode }) {
     setDraftNic,
     findPatientByNic: (nic) =>
       patients.find((patient) => normalizeNic(patient.nic) === normalizeNic(nic)),
-    createPatient: (input) => {
-      const created = createDoctorPatient(input);
+    createPatient: async (input) => {
+      const result = await saveDoctorPatient(input);
+      if (!result.ok) throw new Error(result.error);
+      setPatients((current) => replacePatient(current, result.patient));
       setDraftNic("");
-      setSavedPatientId(created.id);
-      return created;
+      setSavedPatientId(result.patient.id);
+      return result.patient;
     },
-    updatePatient: (patientId, changes) => {
-      updatePatientRecord(patientId, changes);
+    updatePatient: async (patientId, changes) => {
+      const result = await updateDoctorPatient(patientId, changes);
+      if (!result.ok) throw new Error(result.error);
+      setPatients((current) => replacePatient(current, result.patient));
       setSavedPatientId(patientId);
+      return result.patient;
     },
-    addFollowUp: addPatientFollowUp,
+    addFollowUp: async (patientId, date, notes) => {
+      const result = await addDoctorFollowUp(patientId, date, notes);
+      if (!result.ok) throw new Error(result.error);
+      setPatients((current) => replacePatient(current, result.patient));
+      return result.patient;
+    },
     isDialogOpen,
     setDialogOpen,
     savedPatientId,
     clearSavedPatient: () => setSavedPatientId(null),
-  }), [patients, createDoctorPatient, updatePatientRecord, addPatientFollowUp, draftNic, isDialogOpen, savedPatientId]);
+  }), [patients, draftNic, isDialogOpen, savedPatientId]);
 
   return <DoctorDataContext.Provider value={value}>{children}</DoctorDataContext.Provider>;
 }

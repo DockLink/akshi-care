@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Noto_Sans } from "next/font/google";
-import { DoctorDataProvider } from "./doctor-data";
 
 const notoSans = Noto_Sans({
   variable: "--font-noto-sans",
@@ -13,9 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function DoctorLayout({ children }: LayoutProps<"/doctor">) {
-  return (
-    <div className={notoSans.variable}>
-      <DoctorDataProvider>{children}</DoctorDataProvider>
-    </div>
-  );
+  return <div className={notoSans.variable}>{children}</div>;
 }

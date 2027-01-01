@@ -9,6 +9,9 @@ import {
   subscribeToPatientRecords,
 } from "../lib/patient-data";
 import type { Eye, FollowUp, PatientNote, PatientRecord } from "../lib/patient-types";
+import { PatientHospitalConflictError } from "../lib/patient-hospital-conflict";
+
+export { PatientHospitalConflictError };
 
 type NewDoctorPatient = {
   nic: string;
@@ -39,17 +42,6 @@ type PatientData = {
 };
 
 const PatientDataContext = createContext<PatientData | null>(null);
-
-export class PatientHospitalConflictError extends Error {
-  constructor(
-    readonly nic: string,
-    readonly existingHospital: string,
-    readonly requestedHospital: string,
-  ) {
-    super(`NIC ${nic} already has hospital "${existingHospital}", but this form selects "${requestedHospital}". No changes were saved; select the existing hospital or resolve this conflict before retrying.`);
-    this.name = "PatientHospitalConflictError";
-  }
-}
 
 function todayIso() {
   const date = new Date();

@@ -254,6 +254,20 @@
   text-decoration: none;
 }
 
+button.logoutLink {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+button.logoutLink:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 .navLink:hover,
 .logoutLink:hover {
   background: #f2f8fb;
@@ -416,6 +430,11 @@
 
 .secondary:hover {
   background: #f3f7fc;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .button:focus-visible,
@@ -923,6 +942,12 @@
 .loginSubmit:focus-visible {
   outline: 3px solid rgb(18 168 196 / 40%);
   outline-offset: 3px;
+}
+
+.loginSubmit:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
 }
 
 .loginSubmit svg {

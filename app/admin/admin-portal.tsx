@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { signOutStaff } from "../../lib/staff-login";
 import {
   formatAdminDate,
   formatAdminTime,
@@ -66,6 +67,34 @@ function PortalNavigation({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
+function AdminLogoutButton({ mobile = false }: { mobile?: boolean }) {
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function logOut() {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    await signOutStaff();
+    router.replace("/admin/login");
+    router.refresh();
+  }
+
+  return (
+    <button
+      className={mobile ? styles.mobileLogout : styles.logoutLink}
+      type="button"
+      aria-label="Log out"
+      disabled={isSigningOut}
+      onClick={() => {
+        void logOut();
+      }}
+    >
+      <span aria-hidden="true" className={mobile ? undefined : styles.navIcon}>↪</span>
+      <span>Log out</span>
+    </button>
+  );
+}
+
 function ShellContent({ children }: { children: ReactNode }) {
   const { isDialogOpen } = useAdminData();
 
@@ -80,10 +109,7 @@ function ShellContent({ children }: { children: ReactNode }) {
         <nav aria-label="Admin portal" className={styles.desktopNav}>
           <PortalNavigation />
         </nav>
-        <Link className={styles.logoutLink} href="/admin/login">
-          <span aria-hidden="true" className={styles.navIcon}>↪</span>
-          <span>Log out</span>
-        </Link>
+        <AdminLogoutButton />
       </aside>
 
       <header className={styles.mobileHeader}>
@@ -91,10 +117,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <Image src="/logo.jpeg" alt="AKSHI CARE" width={94} height={64} />
           <span>Admin portal</span>
         </Link>
-        <Link className={styles.mobileLogout} href="/admin/login">
-          <span aria-hidden="true">↪</span>
-          <span>Log out</span>
-        </Link>
+        <AdminLogoutButton mobile />
       </header>
 
       <main className={styles.main}>{children}</main>

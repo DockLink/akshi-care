@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { getSignedInStaffRole, signInStaff } from "../../../lib/staff-login";
 import styles from "../portal.module.css";
 
 function DoctorPatientIllustration() {
@@ -112,8 +113,22 @@ export default function DoctorLoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function signIn(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    let cancelled = false;
+
+    void getSignedInStaffRole().then((role) => {
+      if (!cancelled && role === "doctor") router.replace("/doctor");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = {
       email: !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -122,8 +137,20 @@ export default function DoctorLoginPage() {
       password: password ? "" : "Enter your password.",
     };
     setErrors(nextErrors);
+    setFormError("");
     if (nextErrors.email || nextErrors.password) return;
-    router.push("/doctor");
+
+    setIsSubmitting(true);
+    const result = await signInStaff(email.trim(), password, "doctor");
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
+    }
+
+    router.replace("/doctor");
+    router.refresh();
   }
 
   return (
@@ -256,8 +283,10 @@ export default function DoctorLoginPage() {
               {errors.password && <span className={styles.error} id="login-password-error" role="alert">{errors.password}</span>}
             </div>
 
-            <button className={styles.loginSubmit} type="submit">
-              <span>Sign in</span>
+            {formError && <p className={styles.error} role="alert">{formError}</p>}
+
+            <button className={styles.loginSubmit} disabled={isSubmitting} type="submit">
+              <span>{isSubmitting ? "Signing in..." : "Sign in"}</span>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>

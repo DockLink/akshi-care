@@ -114,6 +114,25 @@
   margin-top: 12px;
 }
 
+button.logoutLink,
+button.mobileLogout {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+button.logoutLink {
+  width: 100%;
+}
+
+button.logoutLink:disabled,
+button.mobileLogout:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 .main {
   min-width: 0;
 }
@@ -1210,6 +1229,10 @@
     color: var(--navy);
     font-size: 12px;
     text-decoration: none;
+  }
+
+  button.mobileLogout {
+    font-size: 12px;
   }
 
   .main {

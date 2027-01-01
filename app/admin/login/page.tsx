@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { getSignedInStaffRole, signInStaff } from "../../../lib/staff-login";
 import styles from "../admin.module.css";
 
 export default function AdminLoginPage() {
@@ -11,13 +12,40 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [formError, setFormError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function signIn(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    let cancelled = false;
+
+    void getSignedInStaffRole().then((role) => {
+      if (!cancelled && role === "admin") router.replace("/admin");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
     setEmailError(!email.trim() ? "Enter your email address." : !validEmail ? "Enter a valid email address." : "");
     setPasswordError(password ? "" : "Enter your password.");
-    if (validEmail && password) router.push("/admin");
+    setFormError("");
+    if (!validEmail || !password) return;
+
+    setIsSubmitting(true);
+    const result = await signInStaff(email.trim(), password, "admin");
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
+    }
+
+    router.replace("/admin");
+    router.refresh();
   }
 
   return (
@@ -63,7 +91,10 @@ export default function AdminLoginPage() {
           />
           {passwordError && <span className={styles.fieldError} id="admin-password-error" role="alert">{passwordError}</span>}
         </label>
-        <button className={`${styles.button} ${styles.primary} ${styles.loginButton}`} type="submit">Sign in</button>
+        {formError && <p className={styles.fieldError} role="alert">{formError}</p>}
+        <button className={`${styles.button} ${styles.primary} ${styles.loginButton}`} disabled={isSubmitting} type="submit">
+          {isSubmitting ? "Signing in..." : "Sign in"}
+        </button>
       </form>
     </main>
   );

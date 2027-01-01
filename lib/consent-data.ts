@@ -13,6 +13,11 @@ export type ConsentFormTexts = {
   ta: string;
 };
 
+export type ConsentFormDetails = {
+  form: ConsentForm;
+  texts: ConsentFormTexts;
+};
+
 export type CreateConsentFormInput = {
   label: string;
   texts: ConsentFormTexts;
@@ -28,6 +33,17 @@ export type ConsentFormFieldErrors = {
 export type CreateConsentFormResult =
   | { status: "created"; form: ConsentForm }
   | { status: "invalid"; errors: ConsentFormFieldErrors };
+
+export type UpdateConsentFormResult =
+  | { status: "updated"; form: ConsentForm }
+  | { status: "invalid"; errors: ConsentFormFieldErrors }
+  | { status: "notFound" }
+  | { status: "readOnly" };
+
+type ConsentCatalog = {
+  forms: ConsentForm[];
+  labelOverrides: Record<string, string>;
+};
 
 const builtInForms: readonly ConsentForm[] = [
   { code: "cataract", label: "Cataract surgery consent", isSample: false },
@@ -108,7 +124,24 @@ function isConsentForm(value: unknown): value is ConsentForm {
   );
 }
 
-function parseAddedCatalog(value: unknown): ConsentForm[] {
+function parseLabelOverrides(value: unknown): Record<string, string> {
+  if (typeof value !== "object" || value === null) return {};
+  if (!("labelOverrides" in value) || value.labelOverrides == null) return {};
+  if (typeof value.labelOverrides !== "object" || Array.isArray(value.labelOverrides)) {
+    throw new Error("Added consent form catalog was invalid.");
+  }
+
+  const overrides: Record<string, string> = {};
+  for (const [code, label] of Object.entries(value.labelOverrides)) {
+    if (!reservedCodes.has(code) || typeof label !== "string") continue;
+    const trimmed = label.trim();
+    if (!trimmed || trimmed.length > maxLabelLength) continue;
+    overrides[code] = trimmed;
+  }
+  return overrides;
+}
+
+function parseAddedCatalog(value: unknown): ConsentCatalog {
   if (
     typeof value !== "object" ||
     value === null ||
@@ -131,15 +164,19 @@ function parseAddedCatalog(value: unknown): ConsentForm[] {
       isSample: false,
     });
   }
-  return forms;
+
+  return {
+    forms,
+    labelOverrides: parseLabelOverrides(value),
+  };
 }
 
-async function readAddedForms(): Promise<ConsentForm[]> {
+async function readCatalog(): Promise<ConsentCatalog> {
   try {
     const raw = await readFile(addedCatalogPath(), "utf8");
     return parseAddedCatalog(JSON.parse(raw) as unknown);
   } catch (error) {
-    if (isMissingFileError(error)) return [];
+    if (isMissingFileError(error)) return { forms: [], labelOverrides: {} };
     throw error;
   }
 }
@@ -151,6 +188,29 @@ function withWriteLock<T>(operation: () => Promise<T>): Promise<T> {
     () => undefined,
   );
   return run;
+}
+
+function catalogPayload(catalog: ConsentCatalog) {
+  if (Object.keys(catalog.labelOverrides).length === 0) {
+    return { forms: catalog.forms };
+  }
+  return {
+    forms: catalog.forms,
+    labelOverrides: catalog.labelOverrides,
+  };
+}
+
+async function writeCatalog(catalog: ConsentCatalog) {
+  await writeFile(
+    addedCatalogPath(),
+    `${JSON.stringify(catalogPayload(catalog), null, 2)}\n`,
+    "utf8",
+  );
+}
+
+function applyLabelOverride(form: ConsentForm, overrides: Record<string, string>): ConsentForm {
+  const override = overrides[form.code];
+  return override ? { ...form, label: override } : form;
 }
 
 function slugifyLabel(label: string) {
@@ -172,7 +232,7 @@ function uniqueFormCode(base: string, taken: Set<string>) {
   return `${base}-${suffix}`;
 }
 
-function validateCreateInput(input: CreateConsentFormInput): ConsentFormFieldErrors {
+function validateFormInput(input: CreateConsentFormInput): ConsentFormFieldErrors {
   const errors: ConsentFormFieldErrors = {};
   const label = input.label.trim();
   if (!label) errors.label = "Enter a form name.";
@@ -192,24 +252,57 @@ function validateCreateInput(input: CreateConsentFormInput): ConsentFormFieldErr
   return errors;
 }
 
+async function readConsentTexts(code: string): Promise<ConsentFormTexts> {
+  const directory = formDirectory(code);
+  const texts = { en: "", si: "", ta: "" } satisfies ConsentFormTexts;
+
+  for (const language of supportedLanguages) {
+    try {
+      texts[language] = await readFile(join(directory, `${language}.md`), "utf8");
+    } catch (error) {
+      if (!isMissingFileError(error)) throw error;
+    }
+  }
+
+  return texts;
+}
+
+async function writeConsentTexts(code: string, texts: ConsentFormTexts) {
+  const directory = formDirectory(code);
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, "en.md"), texts.en, "utf8");
+  await writeFile(join(directory, "si.md"), texts.si, "utf8");
+  await writeFile(join(directory, "ta.md"), texts.ta, "utf8");
+}
+
 export async function listConsentForms() {
-  const addedForms = await readAddedForms();
+  const catalog = await readCatalog();
   return [
-    ...builtInForms.filter((form) => !form.isSample || isSampleFormEnabled()),
-    ...addedForms,
+    ...builtInForms
+      .filter((form) => !form.isSample || isSampleFormEnabled())
+      .map((form) => applyLabelOverride(form, catalog.labelOverrides)),
+    ...catalog.forms,
   ];
 }
 
 export async function getConsentForm(code: string): Promise<ConsentForm | null> {
   if (!isSafeFormCode(code)) return null;
+  const catalog = await readCatalog();
   const builtIn = builtInForms.find((entry) => entry.code === code);
   if (builtIn) {
     if (builtIn.isSample && !isSampleFormEnabled()) return null;
-    return builtIn;
+    return applyLabelOverride(builtIn, catalog.labelOverrides);
   }
 
-  const addedForms = await readAddedForms();
-  return addedForms.find((entry) => entry.code === code) ?? null;
+  return catalog.forms.find((entry) => entry.code === code) ?? null;
+}
+
+export async function getConsentFormDetails(
+  code: string,
+): Promise<ConsentFormDetails | null> {
+  const form = await getConsentForm(code);
+  if (!form) return null;
+  return { form, texts: await readConsentTexts(form.code) };
 }
 
 export async function getConsentText(
@@ -237,7 +330,7 @@ export async function getConsentText(
 export async function createConsentForm(
   input: CreateConsentFormInput,
 ): Promise<CreateConsentFormResult> {
-  const errors = validateCreateInput(input);
+  const errors = validateFormInput(input);
   if (Object.keys(errors).length > 0) {
     return { status: "invalid", errors };
   }
@@ -250,26 +343,76 @@ export async function createConsentForm(
   };
 
   return withWriteLock(async () => {
-    const addedForms = await readAddedForms();
+    const catalog = await readCatalog();
     const taken = new Set<string>([
       ...reservedCodes,
-      ...addedForms.map((form) => form.code),
+      ...catalog.forms.map((form) => form.code),
     ]);
     const code = uniqueFormCode(slugifyLabel(label), taken);
-    const directory = formDirectory(code);
 
-    await mkdir(directory, { recursive: true });
-    await writeFile(join(directory, "en.md"), texts.en, "utf8");
-    await writeFile(join(directory, "si.md"), texts.si, "utf8");
-    await writeFile(join(directory, "ta.md"), texts.ta, "utf8");
+    await writeConsentTexts(code, texts);
 
     const form: ConsentForm = { code, label, isSample: false };
-    const nextCatalog = { forms: [...addedForms, form] };
-    await writeFile(
-      addedCatalogPath(),
-      `${JSON.stringify(nextCatalog, null, 2)}\n`,
-      "utf8",
-    );
+    await writeCatalog({
+      forms: [...catalog.forms, form],
+      labelOverrides: catalog.labelOverrides,
+    });
     return { status: "created", form };
+  });
+}
+
+export async function updateConsentForm(
+  code: string,
+  input: CreateConsentFormInput,
+): Promise<UpdateConsentFormResult> {
+  const errors = validateFormInput(input);
+  if (Object.keys(errors).length > 0) {
+    return { status: "invalid", errors };
+  }
+
+  const label = input.label.trim();
+  const texts: ConsentFormTexts = {
+    en: input.texts.en,
+    si: input.texts.si,
+    ta: input.texts.ta,
+  };
+
+  return withWriteLock(async () => {
+    const form = await getConsentForm(code);
+    if (!form) return { status: "notFound" };
+    if (form.isSample) return { status: "readOnly" };
+
+    await writeConsentTexts(form.code, texts);
+
+    const catalog = await readCatalog();
+    if (reservedCodes.has(form.code)) {
+      const builtIn = builtInForms.find((entry) => entry.code === form.code);
+      const nextOverrides = { ...catalog.labelOverrides };
+      if (!builtIn || label === builtIn.label) {
+        delete nextOverrides[form.code];
+      } else {
+        nextOverrides[form.code] = label;
+      }
+      await writeCatalog({
+        forms: catalog.forms,
+        labelOverrides: nextOverrides,
+      });
+      return {
+        status: "updated",
+        form: { ...form, label },
+      };
+    }
+
+    const nextForms = catalog.forms.map((entry) =>
+      entry.code === form.code ? { ...entry, label } : entry,
+    );
+    await writeCatalog({
+      forms: nextForms,
+      labelOverrides: catalog.labelOverrides,
+    });
+    return {
+      status: "updated",
+      form: { code: form.code, label, isSample: false },
+    };
   });
 }

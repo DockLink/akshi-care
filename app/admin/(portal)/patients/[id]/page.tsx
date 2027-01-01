@@ -63,10 +63,13 @@ function PatientDetailContent() {
 
   async function confirmApproval() {
     setSaving(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 450));
-    saveApproval(currentPatient.id);
-    setDialogOpen(false);
-    setSaved(true);
+    try {
+      await saveApproval(currentPatient.id);
+      setDialogOpen(false);
+      setSaved(true);
+    } catch (error) {
+      setFieldError(error instanceof Error ? error.message : "Could not save the surgery approval.");
+    }
     setSaving(false);
   }
 
@@ -93,6 +96,16 @@ function PatientDetailContent() {
       )}
       {consentPending && (
         <p className={styles.infoBanner} role="status">Waiting for patient consent.</p>
+      )}
+      {currentPatient.hospitalMismatch && (
+        <p className={styles.warningBanner} role="status">
+          The doctor hospital is {currentPatient.hospital ?? "not set"}, and the submitted consent hospital is {currentPatient.consentHospital ?? "not set"}. Both values were kept.
+        </p>
+      )}
+      {currentPatient.phoneMismatch && (
+        <p className={styles.warningBanner} role="status">
+          The doctor contact number and the consent form contact number are different.
+        </p>
       )}
 
       <div className={styles.detailGrid}>

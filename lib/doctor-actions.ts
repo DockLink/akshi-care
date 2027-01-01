@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaffRole } from "@/lib/auth";
+import { saveDoctorEncounter } from "@/lib/encounter-save";
 import { loadDoctorPatient } from "@/lib/doctor-patients";
 import { isValidPatientNic, normalizeNic } from "@/lib/patient-data";
-import { PatientHospitalConflictError } from "@/lib/patient-hospital-conflict";
 import type { Eye, FollowUp, PatientNote, PatientRecord } from "@/lib/patient-types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -61,19 +61,6 @@ async function hospitalIdForName(
   return data.id as string;
 }
 
-async function hospitalNameForId(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  hospitalId: string | null,
-) {
-  if (!hospitalId) return null;
-  const { data } = await supabase
-    .from("hospitals")
-    .select("name")
-    .eq("id", hospitalId)
-    .maybeSingle();
-  return (data?.name as string | undefined) ?? null;
-}
-
 function revalidateDoctorPatient(patientId: string) {
   revalidatePath("/doctor");
   revalidatePath("/doctor/patients");
@@ -84,8 +71,7 @@ function revalidateDoctorPatient(patientId: string) {
 export async function saveDoctorPatient(
   input: NewDoctorPatientInput,
 ): Promise<DoctorActionResult> {
-  const session = await requireStaffRole("doctor");
-  const supabase = await createClient();
+  await requireStaffRole("doctor");
   const nic = normalizeNic(input.nic);
 
   if (!isValidPatientNic(nic)) {
@@ -96,88 +82,22 @@ export async function saveDoctorPatient(
   }
 
   try {
-    const requestedHospital = input.hospital?.trim() || null;
-    const requestedHospitalId = await hospitalIdForName(supabase, requestedHospital);
-    const { data: existing, error: existingError } = await supabase
-      .from("patients")
-      .select("id, name, phone, hospital_id")
-      .eq("nic", nic)
-      .maybeSingle();
+    const saved = await saveDoctorEncounter({
+      nic,
+      name: input.name,
+      phone: input.phone,
+      eye: input.eye,
+      hospital: input.hospital,
+      lensPower: input.lensPower,
+      notes: input.clinicalNote,
+    });
 
-    if (existingError) {
-      return { ok: false, error: "Could not save the patient record." };
+    if (!saved.ok) {
+      return { ok: false, error: saved.error };
     }
 
-    let patientId: string;
-
-    if (existing) {
-      const existingHospital = await hospitalNameForId(supabase, existing.hospital_id);
-      if (
-        existingHospital &&
-        requestedHospital &&
-        existingHospital !== requestedHospital
-      ) {
-        return {
-          ok: false,
-          error: new PatientHospitalConflictError(nic, existingHospital, requestedHospital).message,
-        };
-      }
-
-      const { error: updateError } = await supabase
-        .from("patients")
-        .update({
-          name: input.name.trim() || existing.name,
-          phone: input.phone.trim() || existing.phone,
-          hospital_id: requestedHospitalId ?? existing.hospital_id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", existing.id);
-
-      if (updateError) {
-        return { ok: false, error: "Could not save the patient record." };
-      }
-      patientId = existing.id;
-    } else {
-      const { data: created, error: insertError } = await supabase
-        .from("patients")
-        .insert({
-          nic,
-          name: input.name.trim(),
-          phone: input.phone.trim(),
-          hospital_id: requestedHospitalId,
-        })
-        .select("id")
-        .single();
-
-      if (insertError || !created) {
-        return { ok: false, error: "Could not save the patient record." };
-      }
-      patientId = created.id;
-    }
-
-    const clinicalNote = input.clinicalNote.trim();
-    if (clinicalNote || input.eye || input.lensPower?.trim()) {
-      const { error: encounterError } = await supabase.from("encounters").insert({
-        patient_id: patientId,
-        doctor_id: session.userId,
-        eye: input.eye,
-        lens_power: input.lensPower?.trim() || null,
-        notes: clinicalNote,
-        hospital_id: requestedHospitalId,
-      });
-
-      if (encounterError) {
-        return { ok: false, error: "Could not save the clinical note." };
-      }
-    }
-
-    const patient = await loadDoctorPatient(patientId);
-    if (!patient) {
-      return { ok: false, error: "The patient record was saved but could not be reloaded." };
-    }
-
-    revalidateDoctorPatient(patientId);
-    return { ok: true, patient };
+    revalidateDoctorPatient(saved.patient.id);
+    return { ok: true, patient: saved.patient };
   } catch (error) {
     return {
       ok: false,
@@ -205,6 +125,7 @@ export async function updateDoctorPatient(
         name: input.name.trim(),
         phone: input.phone.trim(),
         address: input.address.trim(),
+        eye: input.eye,
         hospital_id: hospitalId,
         updated_at: new Date().toISOString(),
       })

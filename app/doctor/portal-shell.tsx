@@ -73,7 +73,7 @@ function LogoutLink({ compact = false }: { compact?: boolean }) {
     setIsSigningOut(true);
     clearSavedPatient();
     await signOutStaff();
-    router.replace("/doctor/login");
+    router.replace("/login");
     router.refresh();
   }
 
@@ -99,6 +99,16 @@ function getMobileBackTarget(pathname: string) {
     return { href: "/doctor/patients", label: "Back to patients" };
   }
   if (pathname === "/doctor/qr-codes/new") {
+    return { href: "/doctor/qr-codes", label: "Back to QR codes" };
+  }
+  if (pathname.startsWith("/doctor/qr-codes/") && pathname.endsWith("/edit")) {
+    const code = pathname.slice("/doctor/qr-codes/".length, -"/edit".length);
+    return {
+      href: `/doctor/qr-codes/${code}`,
+      label: "Back to consent form",
+    };
+  }
+  if (pathname.startsWith("/doctor/qr-codes/")) {
     return { href: "/doctor/qr-codes", label: "Back to QR codes" };
   }
   if (pathname.startsWith("/doctor/patients/") && pathname !== "/doctor/patients/new") {

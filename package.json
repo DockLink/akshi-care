@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/nic-consent.test.ts tests/consent-api.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

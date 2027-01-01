@@ -117,6 +117,9 @@ export default function PatientDataProvider({ children }: { children: ReactNode 
         guardianName: "",
         guardianPhone: "",
         guardianNic: "",
+        hospitalMismatch: false,
+        phoneMismatch: false,
+        consentHospital: null,
       };
       persist([created, ...patients]);
       return created;
@@ -161,6 +164,9 @@ export default function PatientDataProvider({ children }: { children: ReactNode 
         guardianName: input.guardianName.trim(),
         guardianPhone: input.guardianPhone.trim(),
         guardianNic: normalizeNic(input.guardianNic),
+        hospitalMismatch: false,
+        phoneMismatch: false,
+        consentHospital: null,
       };
       persist([created, ...patients]);
       return created;

@@ -75,7 +75,7 @@ function AdminLogoutButton({ mobile = false }: { mobile?: boolean }) {
     if (isSigningOut) return;
     setIsSigningOut(true);
     await signOutStaff();
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   }
 
@@ -526,11 +526,14 @@ export function PatientDirectory({
   async function confirmApproval() {
     if (!approvalPatient) return;
     setSaving(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 450));
-    saveApproval(approvalPatient.id);
-    setDialogOpen(false);
-    setApprovalPatientId("");
-    setSaved(true);
+    try {
+      await saveApproval(approvalPatient.id);
+      setDialogOpen(false);
+      setApprovalPatientId("");
+      setSaved(true);
+    } catch (error) {
+      setFieldError(error instanceof Error ? error.message : "Could not save the surgery approval.");
+    }
     setSaving(false);
   }
 

@@ -1436,6 +1436,35 @@ button.logoutLink:disabled {
   text-align: center;
 }
 
+.qrPreviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.consentFormViewText {
+  margin: 0;
+  min-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8fbfd;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.55;
+  padding: 12px;
+}
+
+.consentFormMeta {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
 .qrSelectedCode {
   margin: -4px 0 12px;
   color: var(--muted);
@@ -1862,8 +1891,13 @@ button.logoutLink:disabled {
     flex-direction: column;
   }
 
-  .qrCodesActions .button {
+  .qrCodesActions .button,
+  .qrPreviewActions .button {
     width: 100%;
+  }
+
+  .qrPreviewActions {
+    flex-direction: column;
   }
 
   .qrCodesLayout {

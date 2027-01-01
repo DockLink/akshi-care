@@ -1,5 +1,8 @@
 import { PATIENT_STORAGE_KEY, readPatientRecords, writePatientRecords } from "./patient-storage";
 import type { PatientRecord } from "./patient-types";
+import { isValidPatientNic, normalizeNic } from "./nic";
+
+export { isValidPatientNic, normalizeNic };
 
 const initialPatientRecords: PatientRecord[] = [
   {
@@ -25,6 +28,9 @@ const initialPatientRecords: PatientRecord[] = [
     guardianName: "Kamal Perera",
     guardianPhone: "071 000 1123",
     guardianNic: "000000001235",
+    hospitalMismatch: false,
+    phoneMismatch: false,
+    consentHospital: "Durdans Hospital",
   },
   {
     id: "ravi",
@@ -46,6 +52,9 @@ const initialPatientRecords: PatientRecord[] = [
     guardianName: "",
     guardianPhone: "",
     guardianNic: "",
+    hospitalMismatch: false,
+    phoneMismatch: false,
+    consentHospital: null,
   },
   {
     id: "meena",
@@ -67,6 +76,9 @@ const initialPatientRecords: PatientRecord[] = [
     guardianName: "Siva Rajan",
     guardianPhone: "071 000 1345",
     guardianNic: "000000003457",
+    hospitalMismatch: false,
+    phoneMismatch: false,
+    consentHospital: "Nine Wells",
   },
   {
     id: "anjali",
@@ -88,6 +100,9 @@ const initialPatientRecords: PatientRecord[] = [
     guardianName: "Nimal Fernando",
     guardianPhone: "071 000 1456",
     guardianNic: "000000005679",
+    hospitalMismatch: false,
+    phoneMismatch: false,
+    consentHospital: "Durdans Hospital",
   },
   {
     id: "suresh",
@@ -109,6 +124,9 @@ const initialPatientRecords: PatientRecord[] = [
     guardianName: "",
     guardianPhone: "",
     guardianNic: "",
+    hospitalMismatch: false,
+    phoneMismatch: false,
+    consentHospital: null,
   },
 ];
 
@@ -182,15 +200,10 @@ function normalizePatientRecord(value: PatientRecord): PatientRecord {
     guardianName: typeof record.guardianName === "string" ? record.guardianName : "",
     guardianPhone: typeof record.guardianPhone === "string" ? record.guardianPhone : "",
     guardianNic: typeof record.guardianNic === "string" ? record.guardianNic : "",
+    hospitalMismatch: Boolean(record.hospitalMismatch),
+    phoneMismatch: Boolean(record.phoneMismatch),
+    consentHospital: typeof record.consentHospital === "string" ? record.consentHospital : null,
   };
-}
-
-export function normalizeNic(nic: string) {
-  return nic.trim().replace(/[vx]$/i, (suffix) => suffix.toUpperCase());
-}
-
-export function isValidPatientNic(nic: string) {
-  return /^(?:\d{9}[VX]|\d{12})$/.test(normalizeNic(nic));
 }
 
 export function loadPatientRecords(): PatientRecord[] {

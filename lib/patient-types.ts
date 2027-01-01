@@ -34,4 +34,7 @@ export type PatientRecord = {
   guardianName: string;
   guardianPhone: string;
   guardianNic: string;
+  hospitalMismatch: boolean;
+  phoneMismatch: boolean;
+  consentHospital: string | null;
 };

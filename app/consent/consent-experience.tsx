@@ -7,8 +7,7 @@ import en, { type MessageKey } from "./messages/en";
 import si from "./messages/si";
 import ta from "./messages/ta";
 import styles from "./consent.module.css";
-import { usePatientData } from "../patient-data-provider";
-import { isValidPatientNic, normalizeNic } from "../../lib/patient-data";
+import { digitsOnlyPhone, isValidPatientNic, normalizeNic } from "../../lib/nic";
 
 type Language = "en" | "si" | "ta";
 type Translation = { [Key in MessageKey]: string };
@@ -165,7 +164,6 @@ export default function ConsentExperience({
   formCode: string;
   isSample: boolean;
 }) {
-  const { patients, submitPatientConsent } = usePatientData();
   const [language, setLanguage] = useState<Language | null>(null);
   const [screen, setScreen] = useState<Screen>("language");
   const [isOffline, setIsOffline] = useState(false);
@@ -183,6 +181,9 @@ export default function ConsentExperience({
     phone: "",
     nic: "",
   });
+  const [hospital, setHospital] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const updateConnection = () => setIsOffline(!navigator.onLine);
@@ -195,24 +196,49 @@ export default function ConsentExperience({
     };
   }, []);
 
+  useEffect(() => {
+    const nic = normalizeNic(patient.nic);
+    if (!isValidPatientNic(nic)) {
+      return;
+    }
+
+    let cancelled = false;
+    void fetch("/api/consent/hospital", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nic }),
+    })
+      .then(async (response) => {
+        if (!response.ok) return { hospital: null };
+        return (await response.json()) as { hospital: string | null };
+      })
+      .then((result) => {
+        if (!cancelled) setHospital(result.hospital ?? "");
+      })
+      .catch(() => {
+        if (!cancelled) setHospital("");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [patient.nic]);
+
   const t = translations[language ?? "en"];
-  const normalizedPatientNic = normalizeNic(patient.nic);
-  const patientRecord = isValidPatientNic(normalizedPatientNic)
-    ? patients.find((entry) => normalizeNic(entry.nic) === normalizedPatientNic)
-    : undefined;
-  const hospital = patientRecord?.hospital ?? "";
+  const nicReady = isValidPatientNic(patient.nic);
+  const displayedHospital = nicReady ? hospital : "";
   const hospitalLabel =
-    hospital === "Durdans Hospital"
+    displayedHospital === "Durdans Hospital"
       ? t.hospitalDurdans
-      : hospital === "Golden Key"
+      : displayedHospital === "Golden Key"
         ? t.hospitalGoldenKey
-        : hospital === "Nine Wells"
+        : displayedHospital === "Nine Wells"
           ? t.hospitalNineWells
-          : hospital === "Asiri Kandy"
+          : displayedHospital === "Asiri Kandy"
             ? t.hospitalAsiriKandy
-            : hospital === "Venus Hospital Avissawella"
+            : displayedHospital === "Venus Hospital Avissawella"
               ? t.hospitalVenus
-              : hospital;
+              : displayedHospital;
 
   function updatePatient(field: PatientField, value: string) {
     setPatient((current) => ({ ...current, [field]: value }));
@@ -229,7 +255,7 @@ export default function ConsentExperience({
     if (!patient.nic.trim()) nextErrors.nic = t.requiredError;
     else if (!isValidPatientNic(patient.nic)) nextErrors.nic = t.nicError;
     if (!patient.fullName.trim()) nextErrors.fullName = t.requiredError;
-    if (!/^\d{10}$/.test(patient.phone)) nextErrors.phone = t.phoneError;
+    if (!/^\d{10}$/.test(digitsOnlyPhone(patient.phone))) nextErrors.phone = t.phoneError;
     if (!patient.address.trim()) nextErrors.address = t.requiredError;
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -255,8 +281,9 @@ export default function ConsentExperience({
     }
   }
 
-  function next() {
+  async function next() {
     setErrors({});
+    setSubmitError("");
     if (screen === "language" && language) setScreen("me");
     else if (screen === "me" && validatePatient()) setScreen("guardian");
     else if (screen === "guardian" && validateGuardian()) {
@@ -265,18 +292,43 @@ export default function ConsentExperience({
       screen === "consent" &&
       agreementChecked &&
       agreementTextAvailable &&
-      !isSample
+      !isSample &&
+      language
     ) {
-      submitPatientConsent({
-        nic: patient.nic,
-        name: patient.fullName,
-        phone: patient.phone,
-        address: patient.address,
-        guardianName: guardian.fullName,
-        guardianPhone: guardian.phone,
-        guardianNic: guardian.nic,
-      });
-      setScreen("done");
+      setIsSubmitting(true);
+      try {
+        const response = await fetch("/api/consent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nic: patient.nic,
+            formCode,
+            language,
+            name: patient.fullName,
+            phone: digitsOnlyPhone(patient.phone),
+            address: patient.address,
+            guardianName: guardian.fullName,
+            guardianPhone: digitsOnlyPhone(guardian.phone),
+            guardianNic: guardian.nic,
+            agreed: agreementChecked,
+          }),
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | { error?: string; hospital?: string | null }
+          | null;
+        if (!response.ok) {
+          setSubmitError(payload?.error || t.tryAgain);
+          return;
+        }
+        if (payload?.hospital) {
+          setHospital(payload.hospital);
+        }
+        setScreen("done");
+      } catch {
+        setSubmitError(t.tryAgain);
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -513,7 +565,7 @@ export default function ConsentExperience({
 
           {!isOffline && screen === "consent" && (
             <section className={styles.agreementScreen}>
-              {hospital && (
+              {displayedHospital && (
                 <div className={styles.agreementHospital}>
                   <div className={styles.preferredHospital}>
                     <Icon name="lock" />
@@ -541,6 +593,12 @@ export default function ConsentExperience({
               <strong className={styles.confirmAgreementTitle}>
                 {t.confirmAgreement}
               </strong>
+              {submitError && (
+                <p className={styles.fieldError} role="alert">
+                  <Icon name="alert" />
+                  <span>{submitError}</span>
+                </p>
+              )}
               <label
                 className={`${styles.agreementCard} ${
                   agreementChecked ? styles.agreementCardChecked : ""
@@ -562,7 +620,7 @@ export default function ConsentExperience({
                 <Icon name="check" />
               </div>
               <h1>{t.receivedTitle}</h1>
-              {hospital && (
+              {displayedHospital && (
                 <div className={styles.preferredHospital}>
                   <Icon name="hospital" />
                   <div>
@@ -631,8 +689,9 @@ export default function ConsentExperience({
                   onClick={next}
                   type="button"
                   disabled={
-                    screen === "consent" &&
-                    (!agreementChecked || !agreementTextAvailable || isSample)
+                    isSubmitting ||
+                    (screen === "consent" &&
+                      (!agreementChecked || !agreementTextAvailable || isSample))
                   }
                 >
                   {screen === "consent" ? t.submit : t.next}

@@ -1,3 +1,4 @@
+import { requireStaffApiRole } from "@/lib/auth";
 import {
   createConsentForm,
   listConsentForms,
@@ -31,10 +32,16 @@ function isCreateConsentFormBody(
 }
 
 export async function GET() {
+  const access = await requireStaffApiRole("doctor");
+  if (!access.ok) return access.response;
+
   return Response.json({ forms: await listConsentForms() });
 }
 
 export async function POST(request: Request) {
+  const access = await requireStaffApiRole("doctor");
+  if (!access.ok) return access.response;
+
   let body: unknown;
   try {
     body = await request.json();

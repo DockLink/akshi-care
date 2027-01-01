@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans } from "next/font/google";
 import type { ReactNode } from "react";
-import { AdminDataProvider } from "./admin-data";
 
 const notoSans = Noto_Sans({
   variable: "--font-admin-noto-sans",
@@ -16,7 +15,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className={notoSans.variable}>
-      <AdminDataProvider>{children}</AdminDataProvider>
+      {children}
     </div>
   );
 }

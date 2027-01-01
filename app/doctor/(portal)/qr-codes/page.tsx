@@ -15,6 +15,10 @@ function DoctorQrCodesContent() {
       key={searchParams.get("form") ?? "default"}
       onAdd={() => router.push("/doctor/qr-codes/new")}
       onBack={() => router.push("/doctor/patients")}
+      onView={(code) => router.push(`/doctor/qr-codes/${encodeURIComponent(code)}`)}
+      onEdit={(code) =>
+        router.push(`/doctor/qr-codes/${encodeURIComponent(code)}/edit`)
+      }
     />
   );
 }

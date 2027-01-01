@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useMemo } from "react";
-import { hospitals, useAdminData } from "../admin-data";
+import { clinicalHospitals, useAdminData } from "../admin-data";
 import {
   CountCard,
   FilterToolbar,
@@ -51,7 +51,7 @@ export default function AdminDashboard() {
       <section className={styles.hospitalCard}>
         <h2>Patients by hospital</h2>
         <div className={styles.hospitalGrid}>
-          {hospitals.map((hospital) => (
+          {clinicalHospitals.map((hospital) => (
             <div className={styles.hospitalCount} key={hospital}>
               <strong>{hospitalCounts.get(hospital) ?? 0}</strong>
               <span>{hospital}</span>

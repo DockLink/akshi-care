@@ -247,6 +247,11 @@
   box-shadow: 0 0 0 2px rgb(18 168 196 / 22%);
 }
 
+.field input:read-only {
+  background: #f2f8fb;
+  color: #23334f;
+}
+
 .field .invalidInput {
   border: 2px solid #d91e2b;
 }

@@ -34,10 +34,14 @@ export default function QrCodesPage({
   initialFormCode,
   onAdd,
   onBack,
+  onView,
+  onEdit,
 }: {
   initialFormCode: string | null;
   onAdd: () => void;
   onBack: () => void;
+  onView: (code: string) => void;
+  onEdit: (code: string) => void;
 }) {
   const [forms, setForms] = useState<ConsentForm[]>([]);
   const [selectedCode, setSelectedCode] = useState<string | null>(initialFormCode);
@@ -176,6 +180,24 @@ export default function QrCodesPage({
                   </p>
                 </>
               )}
+              <div className={styles.qrPreviewActions}>
+                <button
+                  className={`${styles.button} ${styles.secondary}`}
+                  type="button"
+                  onClick={() => onView(selectedForm.code)}
+                >
+                  View consent form
+                </button>
+                {!selectedForm.isSample && (
+                  <button
+                    className={`${styles.button} ${styles.primary}`}
+                    type="button"
+                    onClick={() => onEdit(selectedForm.code)}
+                  >
+                    Edit consent form
+                  </button>
+                )}
+              </div>
             </section>
           )}
         </div>

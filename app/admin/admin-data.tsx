@@ -1,7 +1,11 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { usePatientData } from "../patient-data-provider";
+import {
+  approveAdminPatient,
+  saveAdminSchedule,
+  updateAdminPatient,
+} from "../../lib/admin-actions";
 import type { PatientRecord } from "../../lib/patient-types";
 
 export type { ApprovalStatus, Eye, FollowUp, PatientNote } from "../../lib/patient-types";
@@ -25,6 +29,9 @@ export type AdminPatient = Pick<PatientRecord,
   | "guardianName"
   | "guardianPhone"
   | "guardianNic"
+  | "hospitalMismatch"
+  | "phoneMismatch"
+  | "consentHospital"
 >;
 
 type AdminData = {
@@ -32,14 +39,24 @@ type AdminData = {
   isDialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
   updateSchedule: (id: string, surgeryDate: string, surgeryTime: string) => void;
-  saveApproval: (id: string) => void;
+  saveApproval: (id: string) => Promise<void>;
   updatePatient: (id: string, changes: Partial<Omit<PatientRecord, "id" | "nic">>) => void;
 };
 
 const AdminDataContext = createContext<AdminData | null>(null);
 
-export function AdminDataProvider({ children }: { children: ReactNode }) {
-  const { patients, updatePatient } = usePatientData();
+function replacePatient(patients: AdminPatient[], patient: AdminPatient) {
+  return patients.map((entry) => (entry.id === patient.id ? patient : entry));
+}
+
+export function AdminDataProvider({
+  children,
+  initialPatients,
+}: {
+  children: ReactNode;
+  initialPatients: AdminPatient[];
+}) {
+  const [patients, setPatients] = useState(initialPatients);
   const [isDialogOpen, setDialogOpen] = useState(false);
 
   const value = useMemo<AdminData>(() => ({
@@ -47,13 +64,28 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
     isDialogOpen,
     setDialogOpen,
     updateSchedule: (id, surgeryDate, surgeryTime) => {
-      updatePatient(id, { surgeryDate, surgeryTime });
+      setPatients((current) =>
+        current.map((patient) =>
+          patient.id === id ? { ...patient, surgeryDate, surgeryTime } : patient,
+        ),
+      );
+      void saveAdminSchedule(id, surgeryDate, surgeryTime).then((saved) => {
+        setPatients((current) => replacePatient(current, saved));
+      });
     },
-    saveApproval: (id) => {
-      updatePatient(id, { status: "Approved" });
+    saveApproval: async (id) => {
+      const saved = await approveAdminPatient(id);
+      setPatients((current) => replacePatient(current, saved));
     },
-    updatePatient,
-  }), [patients, isDialogOpen, updatePatient]);
+    updatePatient: (id, changes) => {
+      setPatients((current) =>
+        current.map((patient) => (patient.id === id ? { ...patient, ...changes } : patient)),
+      );
+      void updateAdminPatient(id, changes).then((saved) => {
+        setPatients((current) => replacePatient(current, saved));
+      });
+    },
+  }), [patients, isDialogOpen]);
 
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>;
 }
